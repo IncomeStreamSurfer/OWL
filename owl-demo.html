@@ -563,8 +563,6 @@
   let frameIdx = 0;
   let frameTick = 0;
   let currentLandable = null;
-  let facingRight = true; // track which way owl is facing
-
   // ─── Blink system ───
   let blinkTimer = null;
   let isBlinking = false;
@@ -580,38 +578,35 @@
     isBlinking = false;
   }
 
-  function scheduleBlink() {
-    // Blink every 2-5 seconds, randomly
-    const delay = 2000 + Math.random() * 3000;
-    blinkTimer = setTimeout(() => {
-      if (!landed || flying) return;
-      // Blink: swap to blink frame
-      isBlinking = true;
-      owl.src = blinkSrc;
-      // Hold blink for 120ms then open
-      setTimeout(() => {
-        if (landed && !flying) {
-          owl.src = idleSrc;
-        }
-        isBlinking = false;
-        // Sometimes double-blink
-        if (Math.random() < 0.3) {
-          setTimeout(() => {
-            if (landed && !flying) {
-              owl.src = blinkSrc;
-              setTimeout(() => {
-                if (landed && !flying) owl.src = idleSrc;
-                scheduleBlink();
-              }, 100);
-            } else {
+  function doBlink() {
+    if (!landed || flying) return;
+    isBlinking = true;
+    owl.src = blinkSrc;
+    setTimeout(() => {
+      if (landed && !flying) owl.src = idleSrc;
+      isBlinking = false;
+      // Sometimes double-blink
+      if (Math.random() < 0.3) {
+        setTimeout(() => {
+          if (landed && !flying) {
+            owl.src = blinkSrc;
+            setTimeout(() => {
+              if (landed && !flying) owl.src = idleSrc;
               scheduleBlink();
-            }
-          }, 180);
-        } else {
-          scheduleBlink();
-        }
-      }, 120);
-    }, delay);
+            }, 100);
+          } else {
+            scheduleBlink();
+          }
+        }, 180);
+      } else {
+        scheduleBlink();
+      }
+    }, 120);
+  }
+
+  function scheduleBlink() {
+    const delay = 2000 + Math.random() * 3000;
+    blinkTimer = setTimeout(doBlink, delay);
   }
 
   owl.style.left = ox + 'px';
@@ -625,16 +620,14 @@
       const dist = Math.sqrt(dx * dx + dy * dy);
 
       if (dist < 4) {
-        // Arrived — land facing the direction we flew
+        // Arrived — land
         ox = tx;
         oy = ty;
         flying = false;
         landed = true;
         owl.src = idleSrc;
-        owl.classList.add('landed');
-        owl.classList.remove('face-right', 'face-left');
-        owl.classList.add(facingRight ? 'face-right' : 'face-left');
-        owl.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+        owl.classList.add('landed', 'face-right');
+        owl.style.transform = 'scaleX(1)';
 
         // Start blinking
         startBlinking();
@@ -653,9 +646,8 @@
         // Bob while flying
         oy += Math.sin(Date.now() * 0.008) * 0.6;
 
-        // Track direction for idle facing — side-profile SVG faces right by default
-        facingRight = dx > 0;
-        owl.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+        // Flip based on flight direction
+        owl.style.transform = dx < 0 ? 'scaleX(-1)' : 'scaleX(1)';
 
         // Animate wing frames
         frameTick++;
@@ -707,6 +699,11 @@
       tx = e.clientX;
       ty = e.clientY;
       currentLandable = null;
+    }
+
+    // Blink on click before taking off
+    if (landed && !isBlinking) {
+      doBlink();
     }
 
     // Start flying
@@ -771,7 +768,6 @@
   tx = window.innerWidth / 2;
   ty = 160;
   flying = true;
-  facingRight = true;
 })();
 </script>
 </body>
