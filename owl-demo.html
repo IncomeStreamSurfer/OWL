@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owl Helper - Interactive Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0d1a;
+    font-family: 'Inter', sans-serif;
+    color: #c8c8d4;
+    min-height: 400vh;
+    cursor: crosshair;
+  }
+
+  /* ─── Click hint ─── */
+  .click-hint {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    padding: 10px 24px;
+    border-radius: 100px;
+    font-size: 13px;
+    color: #888;
+    z-index: 999;
+    pointer-events: none;
+    animation: hintPulse 3s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* ─── Page layout ─── */
+  .page-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 32px;
+  }
+
+  .hero {
+    text-align: center;
+    padding-top: 120px;
+    padding-bottom: 100px;
+  }
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 18px;
+    color: #666;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ─── Landable elements ─── */
+  .owl-landable {
+    position: relative;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 28px 24px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .card:hover, .card.owl-here {
+    border-color: rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+  }
+  .card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #666;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #555;
+    margin-bottom: 12px;
+  }
+  .section-heading {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  /* ─── Chat widget mock ─── */
+  .chat-widget {
+    position: fixed;
+    bottom: 80px;
+    right: 32px;
+    width: 340px;
+    background: #16162a;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    z-index: 100;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
+  .chat-header {
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chat-header .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
+  .chat-messages {
+    padding: 20px;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .chat-msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 85%;
+  }
+  .chat-msg.bot {
+    background: rgba(255,255,255,0.06);
+    color: #aaa;
+    align-self: flex-start;
+  }
+  .chat-msg.user {
+    background: rgba(255,255,255,0.1);
+    color: #ddd;
+    align-self: flex-end;
+  }
+  .chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .chat-input-area input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+
+  /* ─── Stats bar ─── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: #555;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ─── CTA Section ─── */
+  .cta-box {
+    text-align: center;
+    padding: 60px 40px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    margin-top: 80px;
+  }
+  .cta-box h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  .cta-box p { color: #555; margin-bottom: 24px; font-size: 15px; }
+  .cta-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: #fff;
+    color: #0d0d1a;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+  .cta-btn:hover { transform: translateY(-2px); }
+
+  /* ─── Navbar mock ─── */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(13,13,26,0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    z-index: 500;
+  }
+  .navbar .logo {
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+  }
+  .navbar .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .navbar .nav-links a {
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .navbar .nav-links a:hover { color: #fff; }
+
+  /* ═══════════════════════════════
+     OWL
+     ═══════════════════════════════ */
+  #owl {
+    position: fixed;
+    width: 48px;
+    height: 48px;
+    z-index: 2000;
+    pointer-events: none;
+    image-rendering: pixelated;
+    transition: none;
+    filter: drop-shadow(0 2px 12px rgba(255,255,255,0.15));
+  }
+  #owl.landed {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #owl.landed.face-right {
+    animation: owlBobRight 2s ease-in-out infinite;
+  }
+  #owl.landed.face-left {
+    animation: owlBobLeft 2s ease-in-out infinite;
+  }
+  @keyframes owlBobRight {
+    0%, 100% { transform: scaleX(1) translateY(0); }
+    50% { transform: scaleX(1) translateY(-3px); }
+  }
+  @keyframes owlBobLeft {
+    0%, 100% { transform: scaleX(-1) translateY(0); }
+    50% { transform: scaleX(-1) translateY(-3px); }
+  }
+
+  /* ─── Tip bubble ─── */
+  #tip-bubble {
+    display: none;
+    position: fixed;
+    z-index: 2001;
+    max-width: 240px;
+    pointer-events: auto;
+  }
+  #tip-bubble .bubble-inner {
+    background: #fff;
+    color: #1a1a2e;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  #tip-bubble .bubble-inner::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 24px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    transform: rotate(45deg);
+  }
+  #tip-bubble .tip-title {
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    margin-bottom: 6px;
+  }
+  #tip-bubble .tip-dismiss {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #aaa;
+    cursor: pointer;
+  }
+  #tip-bubble .tip-dismiss:hover { color: #333; }
+
+  /* ─── Click ripple ─── */
+  .click-ripple {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1999;
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* ─── Sprites preview bar ─── */
+  .sprite-bar {
+    position: fixed;
+    top: 60px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 600;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .sprite-bar img {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+    opacity: 0.5;
+  }
+  .sprite-bar .sprite-label {
+    font-size: 9px;
+    text-align: center;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo owl-landable" data-tip="This is your brand logo area. The owl can perch here to greet returning visitors!">okara.ai</div>
+  <ul class="nav-links">
+    <li><a href="#" class="owl-landable" data-tip="Link visitors to your features page — the owl can highlight new features here.">Features</a></li>
+    <li><a href="#" class="owl-landable" data-tip="Pricing page — the owl could nudge users toward your best-value plan.">Pricing</a></li>
+    <li><a href="#" class="owl-landable" data-tip="Docs link — perfect spot for the owl to offer onboarding tips.">Docs</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="page-section hero">
+  <h1 class="owl-landable" data-tip="Your main headline. The owl could land here on first visit to introduce itself.">Your AI Marketing Team</h1>
+  <p class="owl-landable" data-tip="Subtitle area — great for the owl to expand on the value prop with a quick tip.">Autonomous agents that handle SEO, content, analytics, and campaign strategy — 24/7.</p>
+</section>
+
+<!-- Features -->
+<section class="page-section">
+  <p class="section-title">Features</p>
+  <h2 class="section-heading">Everything you need</h2>
+  <p class="section-sub">Built-in agents for every marketing channel.</p>
+  <div class="cards-grid">
+    <div class="card owl-landable" data-tip="SEO Agent card — the owl could explain how your SEO automation works when users hover here.">
+      <h3>SEO Agent</h3>
+      <p>Automated keyword research, content optimization, and competitor gap analysis.</p>
+    </div>
+    <div class="card owl-landable" data-tip="Content Agent — the owl could show a sample generated post or offer to demo content creation.">
+      <h3>Content Agent</h3>
+      <p>Blog posts, social copy, email sequences — all in your brand voice.</p>
+    </div>
+    <div class="card owl-landable" data-tip="Analytics card — owl could surface a real-time stat or insight here as a tip.">
+      <h3>Analytics Agent</h3>
+      <p>Real-time insights, anomaly detection, and plain-english reporting.</p>
+    </div>
+    <div class="card owl-landable" data-tip="Social listening — the owl can notify when there's a trending conversation to join.">
+      <h3>Social Listening</h3>
+      <p>Monitor Reddit, X, and LinkedIn. Surface conversations that matter.</p>
+    </div>
+    <div class="card owl-landable" data-tip="Campaign planner — owl could suggest seasonal campaign ideas when landing here.">
+      <h3>Campaign Planner</h3>
+      <p>AI-generated campaign briefs with budget allocation and timeline.</p>
+    </div>
+    <div class="card owl-landable" data-tip="A/B Testing — the owl can highlight which test variants are winning.">
+      <h3>A/B Testing</h3>
+      <p>Auto-generate variants and get statistically significant results faster.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="page-section">
+  <p class="section-title">Traction</p>
+  <h2 class="section-heading">Trusted by teams everywhere</h2>
+  <div class="stats-bar">
+    <div class="stat-card owl-landable" data-tip="Social proof stat — the owl could animate this counter up when it lands here.">
+      <div class="num">2,400+</div>
+      <div class="label">Active Teams</div>
+    </div>
+    <div class="stat-card owl-landable" data-tip="Content stat — owl tip: 'That's 50 blog posts a minute across all users!'">
+      <div class="num">1.2M</div>
+      <div class="label">Posts Generated</div>
+    </div>
+    <div class="stat-card owl-landable" data-tip="Revenue stat — the owl can contextualize this: 'average 3.2x ROI in first 90 days'">
+      <div class="num">$48M</div>
+      <div class="label">Revenue Driven</div>
+    </div>
+    <div class="stat-card owl-landable" data-tip="Uptime stat — owl tip: 'Our agents never sleep — literally.'">
+      <div class="num">99.9%</div>
+      <div class="label">Uptime</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="page-section">
+  <div class="cta-box owl-landable" data-tip="CTA section — the owl landing here could reinforce the action: 'Ready? I'll walk you through setup!'">
+    <h2>Start your free trial</h2>
+    <p>No credit card required. Set up in 2 minutes.</p>
+    <a href="#" class="cta-btn">Get Started</a>
+  </div>
+</section>
+
+<div style="height: 200px"></div>
+
+<!-- Chat widget -->
+<div class="chat-widget owl-landable" data-tip="Chat widget — the owl can perch here and say 'I see you're chatting! Need help with a marketing question?'">
+  <div class="chat-header">
+    <span class="dot"></span> Support Chat
+  </div>
+  <div class="chat-messages">
+    <div class="chat-msg bot">Hi! How can we help you today?</div>
+    <div class="chat-msg user">How does the SEO agent work?</div>
+    <div class="chat-msg bot">Great question! It analyzes your top competitors, finds keyword gaps, and generates optimized content briefs automatically.</div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" placeholder="Type a message..." />
+  </div>
+</div>
+
+<!-- Sprite preview -->
+<div class="sprite-bar">
+  <div>
+    <img src="sprites/owl-white-idle-side.svg" alt="idle">
+    <div class="sprite-label">idle</div>
+  </div>
+  <div>
+    <img src="sprites/owl-white-idle-blink.svg" alt="blink">
+    <div class="sprite-label">blink</div>
+  </div>
+  <div>
+    <img src="sprites/owl-white-fly1.svg" alt="fly1">
+    <div class="sprite-label">fly 1</div>
+  </div>
+  <div>
+    <img src="sprites/owl-white-fly2.svg" alt="fly2">
+    <div class="sprite-label">fly 2</div>
+  </div>
+  <div>
+    <img src="sprites/owl-white-fly3.svg" alt="fly3">
+    <div class="sprite-label">fly 3</div>
+  </div>
+</div>
+
+<!-- Click hint -->
+<div class="click-hint">Click anywhere on the page — the owl flies there. Click on sections for tips.</div>
+
+<!-- The Owl -->
+<img id="owl" src="sprites/owl-white-idle-side.svg" alt="Owl helper">
+
+<!-- Tip bubble -->
+<div id="tip-bubble">
+  <div class="bubble-inner">
+    <div class="tip-title">Owl Tip</div>
+    <div class="tip-text"></div>
+    <div class="tip-dismiss">click to dismiss</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const owl = document.getElementById('owl');
+  const tipBubble = document.getElementById('tip-bubble');
+  const tipText = tipBubble.querySelector('.tip-text');
+  const tipDismiss = tipBubble.querySelector('.tip-dismiss');
+
+  const flyFrames = [
+    'sprites/owl-white-fly1.svg',
+    'sprites/owl-white-fly2.svg',
+    'sprites/owl-white-fly3.svg',
+    'sprites/owl-white-fly2.svg'
+  ];
+  const idleSrc = 'sprites/owl-white-idle-side.svg';
+  const blinkSrc = 'sprites/owl-white-idle-blink.svg';
+
+  let ox = window.innerWidth / 2;
+  let oy = 120;
+  let tx = ox, ty = oy;
+  let flying = false;
+  let landed = false;
+  let frameIdx = 0;
+  let frameTick = 0;
+  let currentLandable = null;
+  let facingRight = true; // track which way owl is facing
+
+  // ─── Blink system ───
+  let blinkTimer = null;
+  let isBlinking = false;
+
+  function startBlinking() {
+    stopBlinking();
+    scheduleBlink();
+  }
+
+  function stopBlinking() {
+    if (blinkTimer) clearTimeout(blinkTimer);
+    blinkTimer = null;
+    isBlinking = false;
+  }
+
+  function scheduleBlink() {
+    // Blink every 2-5 seconds, randomly
+    const delay = 2000 + Math.random() * 3000;
+    blinkTimer = setTimeout(() => {
+      if (!landed || flying) return;
+      // Blink: swap to blink frame
+      isBlinking = true;
+      owl.src = blinkSrc;
+      // Hold blink for 120ms then open
+      setTimeout(() => {
+        if (landed && !flying) {
+          owl.src = idleSrc;
+        }
+        isBlinking = false;
+        // Sometimes double-blink
+        if (Math.random() < 0.3) {
+          setTimeout(() => {
+            if (landed && !flying) {
+              owl.src = blinkSrc;
+              setTimeout(() => {
+                if (landed && !flying) owl.src = idleSrc;
+                scheduleBlink();
+              }, 100);
+            } else {
+              scheduleBlink();
+            }
+          }, 180);
+        } else {
+          scheduleBlink();
+        }
+      }, 120);
+    }, delay);
+  }
+
+  owl.style.left = ox + 'px';
+  owl.style.top = oy + 'px';
+
+  // ─── Animation loop ───
+  function tick() {
+    if (flying) {
+      const dx = tx - ox;
+      const dy = ty - oy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < 4) {
+        // Arrived — land facing the direction we flew
+        ox = tx;
+        oy = ty;
+        flying = false;
+        landed = true;
+        owl.src = idleSrc;
+        owl.classList.add('landed');
+        owl.classList.remove('face-right', 'face-left');
+        owl.classList.add(facingRight ? 'face-right' : 'face-left');
+        owl.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+
+        // Start blinking
+        startBlinking();
+
+        // Show tip if we landed on something
+        if (currentLandable) {
+          showTip(currentLandable);
+          currentLandable.classList.add('owl-here');
+        }
+      } else {
+        // Fly toward target with easing
+        const speed = Math.max(4, dist * 0.08);
+        ox += (dx / dist) * speed;
+        oy += (dy / dist) * speed;
+
+        // Bob while flying
+        oy += Math.sin(Date.now() * 0.008) * 0.6;
+
+        // Track direction for idle facing — side-profile SVG faces right by default
+        facingRight = dx > 0;
+        owl.style.transform = facingRight ? 'scaleX(1)' : 'scaleX(-1)';
+
+        // Animate wing frames
+        frameTick++;
+        if (frameTick % 6 === 0) {
+          frameIdx = (frameIdx + 1) % flyFrames.length;
+          owl.src = flyFrames[frameIdx];
+        }
+      }
+    }
+
+    owl.style.left = (ox - 24) + 'px';
+    owl.style.top = (oy - 24) + 'px';
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ─── Click handler ───
+  document.addEventListener('click', (e) => {
+    // Ignore clicks on tip bubble
+    if (tipBubble.contains(e.target)) return;
+
+    // Dismiss tip if open
+    hideTip();
+
+    // Stop blinking during flight
+    stopBlinking();
+
+    // Remove old landing highlight
+    document.querySelectorAll('.owl-here').forEach(el => el.classList.remove('owl-here'));
+
+    // Ripple effect
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = (e.clientX - 10) + 'px';
+    ripple.style.top = (e.clientY - 10) + 'px';
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+
+    // Find nearest landable or use click position
+    const landable = e.target.closest('.owl-landable');
+    if (landable) {
+      const rect = landable.getBoundingClientRect();
+      // Land on top-right corner of the element
+      tx = rect.right - 28;
+      ty = rect.top - 12;
+      currentLandable = landable;
+    } else {
+      tx = e.clientX;
+      ty = e.clientY;
+      currentLandable = null;
+    }
+
+    // Start flying
+    flying = true;
+    landed = false;
+    owl.classList.remove('landed', 'face-right', 'face-left');
+    owl.style.animation = 'none';
+  });
+
+  // ─── Tip bubble ───
+  function showTip(el) {
+    const tip = el.getAttribute('data-tip');
+    if (!tip) return;
+
+    tipText.textContent = tip;
+    tipBubble.style.display = 'block';
+
+    // Position above owl
+    const owlRect = owl.getBoundingClientRect();
+    let left = owlRect.left - 80;
+    let top = owlRect.top - tipBubble.offsetHeight - 12;
+
+    // Keep on screen
+    if (left < 12) left = 12;
+    if (left + 240 > window.innerWidth) left = window.innerWidth - 252;
+    if (top < 8) top = owlRect.bottom + 12;
+
+    tipBubble.style.left = left + 'px';
+    tipBubble.style.top = top + 'px';
+  }
+
+  function hideTip() {
+    tipBubble.style.display = 'none';
+  }
+
+  tipDismiss.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideTip();
+  });
+
+  // ─── Owl click (when landed) ───
+  owl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (landed && currentLandable) {
+      showTip(currentLandable);
+    }
+  });
+
+  // ─── Scroll follow: owl drifts with viewport ───
+  let lastScroll = window.scrollY;
+  window.addEventListener('scroll', () => {
+    if (landed && !flying) {
+      const delta = window.scrollY - lastScroll;
+      oy -= delta;
+    }
+    lastScroll = window.scrollY;
+  });
+
+  // ─── Initial entrance: fly in from left ───
+  ox = -60;
+  oy = 200;
+  tx = window.innerWidth / 2;
+  ty = 160;
+  flying = true;
+  facingRight = true;
+})();
+</script>
+</body>
+</html>
