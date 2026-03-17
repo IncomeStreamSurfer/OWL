@@ -1,60 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 18" width="14" height="18" shape-rendering="crispEdges">
-  <!-- White pixel owl - side profile facing RIGHT -->
-  <!-- Slim silhouette, wings swept back like an overcoat -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+  <!-- White pixel owl - side profile, proper OWL shape -->
+  <!-- BIG round head, flat facial disc, tiny beak, puffy body, short tail -->
 
   <!-- Ear tuft -->
-  <rect x="7" y="0" width="1" height="1" fill="#fff"/>
-  <rect x="8" y="0" width="1" height="1" fill="#f0f0f0"/>
+  <rect x="7" y="0" width="1" height="1" fill="#e8e8e8"/>
+  <rect x="8" y="0" width="1" height="1" fill="#fff"/>
 
-  <!-- Head -->
-  <rect x="6" y="1" width="3" height="1" fill="#fff"/>
-  <rect x="5" y="2" width="4" height="1" fill="#fff"/>
-  <rect x="5" y="3" width="5" height="1" fill="#fff"/>
+  <!-- Head - BIG and round like an owl -->
+  <rect x="5" y="1" width="5" height="1" fill="#fff"/>
+  <rect x="4" y="2" width="7" height="1" fill="#fff"/>
+  <rect x="4" y="3" width="7" height="1" fill="#fff"/>
+  <rect x="4" y="4" width="7" height="1" fill="#fff"/>
+  <rect x="5" y="5" width="5" height="1" fill="#f0f0f0"/>
 
-  <!-- Eye -->
-  <rect x="8" y="2" width="2" height="2" fill="#111"/>
-  <rect x="9" y="2" width="1" height="1" fill="#fff"/>
+  <!-- Facial disc - subtle darker ring -->
+  <rect x="4" y="2" width="1" height="3" fill="#e8e8e8"/>
+  <rect x="10" y="2" width="1" height="2" fill="#e8e8e8"/>
 
-  <!-- Beak -->
-  <rect x="10" y="3" width="1" height="1" fill="#ccc"/>
+  <!-- Big owl eye -->
+  <rect x="7" y="2" width="2" height="1" fill="#222"/>
+  <rect x="7" y="3" width="3" height="2" fill="#111"/>
+  <rect x="8" y="3" width="1" height="1" fill="#fff"/>
+
+  <!-- Tiny beak - just a pixel notch -->
   <rect x="10" y="4" width="1" height="1" fill="#bbb"/>
 
-  <!-- Chest / front -->
-  <rect x="7" y="4" width="3" height="1" fill="#fff"/>
-  <rect x="7" y="5" width="3" height="1" fill="#fff"/>
-  <rect x="8" y="6" width="2" height="1" fill="#fff"/>
-  <rect x="8" y="7" width="2" height="1" fill="#f0f0f0"/>
-  <rect x="8" y="8" width="2" height="1" fill="#f0f0f0"/>
-  <rect x="8" y="9" width="2" height="1" fill="#e8e8e8"/>
-  <rect x="8" y="10" width="1" height="1" fill="#e8e8e8"/>
+  <!-- Body - round and puffy -->
+  <rect x="4" y="6" width="7" height="1" fill="#fff"/>
+  <rect x="3" y="7" width="8" height="1" fill="#fff"/>
+  <rect x="3" y="8" width="8" height="1" fill="#f0f0f0"/>
+  <rect x="3" y="9" width="8" height="1" fill="#f0f0f0"/>
+  <rect x="4" y="10" width="7" height="1" fill="#e8e8e8"/>
+  <rect x="5" y="11" width="5" height="1" fill="#e8e8e8"/>
 
-  <!-- Back / spine -->
-  <rect x="5" y="4" width="2" height="1" fill="#f0f0f0"/>
-  <rect x="5" y="5" width="2" height="1" fill="#f0f0f0"/>
-  <rect x="5" y="6" width="3" height="1" fill="#e8e8e8"/>
-  <rect x="5" y="7" width="3" height="1" fill="#e8e8e8"/>
+  <!-- Chest fluff - lighter front -->
+  <rect x="8" y="7" width="2" height="2" fill="#fff"/>
 
-  <!-- Wing - swept back, overcoat style -->
-  <rect x="4" y="5" width="1" height="1" fill="#e8e8e8"/>
-  <rect x="3" y="6" width="2" height="1" fill="#ddd"/>
-  <rect x="3" y="7" width="2" height="1" fill="#ddd"/>
-  <rect x="2" y="8" width="3" height="1" fill="#ddd"/>
-  <rect x="2" y="9" width="3" height="1" fill="#ccc"/>
-  <rect x="2" y="10" width="3" height="1" fill="#ccc"/>
-  <rect x="2" y="11" width="2" height="1" fill="#bbb"/>
-  <rect x="5" y="8" width="3" height="1" fill="#e8e8e8"/>
-  <rect x="5" y="9" width="3" height="1" fill="#ddd"/>
-  <rect x="5" y="10" width="3" height="1" fill="#ddd"/>
-  <rect x="5" y="11" width="2" height="1" fill="#ccc"/>
+  <!-- Wing - rounded, folded close to body -->
+  <rect x="3" y="6" width="1" height="2" fill="#e8e8e8"/>
+  <rect x="2" y="7" width="1" height="3" fill="#ddd"/>
+  <rect x="3" y="8" width="1" height="2" fill="#ddd"/>
+  <rect x="2" y="10" width="2" height="1" fill="#ccc"/>
+  <rect x="3" y="11" width="2" height="1" fill="#ccc"/>
 
-  <!-- Tail - swept back, pointed -->
+  <!-- Tail - short and stubby -->
   <rect x="3" y="12" width="3" height="1" fill="#ccc"/>
-  <rect x="2" y="13" width="3" height="1" fill="#bbb"/>
-  <rect x="1" y="14" width="2" height="1" fill="#aaa"/>
-  <rect x="0" y="15" width="2" height="1" fill="#999"/>
+  <rect x="2" y="13" width="2" height="1" fill="#bbb"/>
 
-  <!-- Feet -->
-  <rect x="7" y="11" width="2" height="1" fill="#ccc"/>
-  <rect x="7" y="12" width="1" height="1" fill="#bbb"/>
-  <rect x="8" y="12" width="2" height="1" fill="#bbb"/>
+  <!-- Feet - owl talons -->
+  <rect x="6" y="12" width="2" height="1" fill="#bbb"/>
+  <rect x="7" y="13" width="2" height="1" fill="#bbb"/>
+  <rect x="5" y="13" width="2" height="1" fill="#aaa"/>
 </svg>
